@@ -1,4 +1,4 @@
-# YT Comment Miner
+# True Cut
 
 Автономный одностраничный веб-сервис (SPA) на чистом HTML5, CSS3 и Vanilla JavaScript для анализа комментариев YouTube-видео и поиска болей, вопросов и идей аудитории с помощью **YouTube Data API v3** и **Google Gemini API (`gemini-2.5-flash`)**.
 
