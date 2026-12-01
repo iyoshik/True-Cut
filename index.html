@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="YT Comment Miner — автономный инструмент анализа комментариев YouTube-видео для поиска болей, вопросов и идей аудитории с помощью Gemini AI.">
+  <meta name="color-scheme" content="dark">
+  <title>YT Comment Miner</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="5 3 19 12 5 21 5 3"></polygon>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1 class="brand-title">YT Comment Miner</h1>
+          <p class="brand-subtitle" data-i18n="appSubtitle">Анализ комментариев YouTube и поиск инсайтов аудитории</p>
+        </div>
+      </div>
+
+      <div class="lang-switch" role="group" aria-label="Language switcher">
+        <button type="button" class="lang-btn is-active" data-lang="ru" aria-pressed="true">RU</button>
+        <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <!-- Collapsible API Settings -->
+      <section class="card api-card" aria-labelledby="apiSettingsHeading">
+        <button
+          type="button"
+          id="apiToggleBtn"
+          class="api-toggle"
+          aria-expanded="true"
+          aria-controls="apiSettingsBody"
+        >
+          <span class="api-toggle-left">
+            <svg class="icon-key" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="7.5" cy="15.5" r="5.5"></circle>
+              <path d="m21 2-9.6 9.6"></path>
+              <path d="m15.5 7.5 3 3L22 7l-3-3"></path>
+            </svg>
+            <span id="apiSettingsHeading" class="api-toggle-title" data-i18n="apiSettingsTitle">Настройки API</span>
+            <span id="apiStatusBadge" class="status-badge status-badge--warn" data-i18n="apiStatusMissing">Ключи не заданы</span>
+          </span>
+          <svg class="chevron" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </button>
+
+        <div id="apiSettingsBody" class="api-body">
+          <p class="api-privacy-note" data-i18n="apiPrivacyNote">
+            Ключи хранятся только локально в вашем браузере (localStorage) и отправляются напрямую в официальные API Google.
+          </p>
+
+          <div class="api-grid">
+            <div class="field">
+              <div class="field-header">
+                <label for="ytApiKey" class="field-label" data-i18n="ytKeyLabel">YouTube Data API v3 Key</label>
+                <a
+                  href="https://console.cloud.google.com/apis/library/youtube.googleapis.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="hint-link"
+                  data-i18n="ytKeyLink"
+                >Получить в Google Cloud Console ↗</a>
+              </div>
+              <div class="input-group">
+                <input
+                  type="password"
+                  id="ytApiKey"
+                  class="text-input"
+                  autocomplete="off"
+                  spellcheck="false"
+                  placeholder="AIzaSy..."
+                  data-i18n-placeholder="ytKeyPlaceholder"
+                >
+                <button
+                  type="button"
+                  class="icon-btn toggle-visibility"
+                  data-target="ytApiKey"
+                  aria-label="Показать ключ"
+                  data-i18n-aria-show="showKeyAria"
+                  data-i18n-aria-hide="hideKeyAria"
+                >
+                  <svg class="eye-open" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                  </svg>
+                  <svg class="eye-closed" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+                    <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"></path>
+                    <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"></path>
+                    <path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"></path>
+                    <line x1="2" x2="22" y1="2" y2="22"></line>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="field">
+              <div class="field-header">
+                <label for="geminiApiKey" class="field-label" data-i18n="geminiKeyLabel">Google Gemini API Key</label>
+                <a
+                  href="https://aistudio.google.com/app/apikey"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="hint-link"
+                  data-i18n="geminiKeyLink"
+                >Получить в Google AI Studio ↗</a>
+              </div>
+              <div class="input-group">
+                <input
+                  type="password"
+                  id="geminiApiKey"
+                  class="text-input"
+                  autocomplete="off"
+                  spellcheck="false"
+                  placeholder="AIzaSy..."
+                  data-i18n-placeholder="geminiKeyPlaceholder"
+                >
+                <button
+                  type="button"
+                  class="icon-btn toggle-visibility"
+                  data-target="geminiApiKey"
+                  aria-label="Показать ключ"
+                  data-i18n-aria-show="showKeyAria"
+                  data-i18n-aria-hide="hideKeyAria"
+                >
+                  <svg class="eye-open" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                  </svg>
+                  <svg class="eye-closed" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+                    <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"></path>
+                    <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"></path>
+                    <path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"></path>
+                    <line x1="2" x2="22" y1="2" y2="22"></line>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="api-footer">
+            <span class="save-hint" id="apiSaveHint" data-i18n="apiAutoSaveHint">Автосохранение активно</span>
+            <button type="button" id="clearKeysBtn" class="btn btn-ghost-danger" data-i18n="clearKeysBtn">
+              Очистить ключи
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Analyzer Input Form -->
+      <section class="card analyzer-card" aria-labelledby="analyzerHeading">
+        <h2 id="analyzerHeading" class="sr-only" data-i18n="analyzerHeading">Анализ видео</h2>
+
+        <form id="analyzeForm" class="analyzer-form" novalidate>
+          <div class="field">
+            <label for="videoUrl" class="field-label" data-i18n="videoUrlLabel">Ссылка на YouTube-видео</label>
+            <input
+              type="url"
+              id="videoUrl"
+              class="text-input text-input--lg"
+              placeholder="https://www.youtube.com/watch?v=... или youtu.be/..."
+              data-i18n-placeholder="videoUrlPlaceholder"
+              autocomplete="off"
+              spellcheck="false"
+              required
+            >
+            <p class="field-help" data-i18n="videoUrlHelp">
+              Поддерживаются форматы: watch?v=, youtu.be/, shorts/, live/
+            </p>
+          </div>
+
+          <div class="controls-row">
+            <div class="field depth-field">
+              <label for="depthSelect" class="field-label" data-i18n="depthLabel">Глубина анализа</label>
+              <div class="select-wrap">
+                <select id="depthSelect" class="select-input">
+                  <option value="100" data-i18n="depth100">100 комментариев (быстро)</option>
+                  <option value="300" data-i18n="depth300">300 комментариев (глубокий анализ)</option>
+                </select>
+                <svg class="select-arrow" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+              </div>
+            </div>
+
+            <button type="submit" id="analyzeBtn" class="btn btn-primary">
+              <span class="btn-spinner" aria-hidden="true" hidden></span>
+              <span id="analyzeBtnText" data-i18n="analyzeBtn">Проанализировать комментарии</span>
+            </button>
+          </div>
+        </form>
+
+        <!-- Progress Indicator -->
+        <div id="progressBox" class="progress-box" hidden aria-live="polite">
+          <div class="progress-bar-track" aria-hidden="true">
+            <div id="progressBarFill" class="progress-bar-fill"></div>
+          </div>
+          <ol class="progress-steps">
+            <li class="progress-step" data-step="1">
+              <span class="step-dot" aria-hidden="true"></span>
+              <span class="step-text" data-i18n="step1">Извлекаем ID видео...</span>
+            </li>
+            <li class="progress-step" data-step="2">
+              <span class="step-dot" aria-hidden="true"></span>
+              <span class="step-text" id="step2Text" data-i18n="step2">Загружаем комментарии с YouTube...</span>
+            </li>
+            <li class="progress-step" data-step="3">
+              <span class="step-dot" aria-hidden="true"></span>
+              <span class="step-text" data-i18n="step3">Анализируем боли и идеи через Gemini...</span>
+            </li>
+          </ol>
+        </div>
+
+        <!-- Error Box -->
+        <div id="errorBox" class="alert-error" role="alert" hidden>
+          <svg class="alert-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" x2="12" y1="8" y2="12"></line>
+            <line x1="12" x2="12.01" y1="16" y2="16"></line>
+          </svg>
+          <div id="errorMessage" class="alert-text"></div>
+        </div>
+      </section>
+
+      <!-- Results Section -->
+      <section id="resultsSection" class="results-section" hidden aria-live="polite">
+        <div class="results-header card">
+          <div class="results-meta">
+            <div class="stat-pill">
+              <span class="stat-label" data-i18n="statAnalyzed">Проанализировано комментариев:</span>
+              <strong id="statAnalyzedCount" class="stat-value">0</strong>
+            </div>
+            <div class="stat-sub" id="statSubMeta"></div>
+          </div>
+
+          <div class="export-actions">
+            <button type="button" id="copyMdBtn" class="btn btn-secondary">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+                <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+              </svg>
+              <span id="copyMdBtnText" data-i18n="copyMdBtn">Скопировать отчет (Markdown)</span>
+            </button>
+            <button type="button" id="downloadMdBtn" class="btn btn-secondary">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" x2="12" y1="15" y2="3"></line>
+              </svg>
+              <span data-i18n="downloadMdBtn">Скачать .md файл</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="results-grid">
+          <!-- 1. Pains -->
+          <article class="card result-card result-card--pains">
+            <header class="result-card-header">
+              <span class="cat-emoji" aria-hidden="true">🔥</span>
+              <h2 class="result-card-title" data-i18n="catPains">Главные боли, проблемы и возражения зрителей</h2>
+            </header>
+            <div id="painsList" class="result-list"></div>
+          </article>
+
+          <!-- 2. Questions -->
+          <article class="card result-card result-card--questions">
+            <header class="result-card-header">
+              <span class="cat-emoji" aria-hidden="true">❓</span>
+              <h2 class="result-card-title" data-i18n="catQuestions">Прямые вопросы аудитории</h2>
+            </header>
+            <div id="questionsList" class="result-list"></div>
+          </article>
+
+          <!-- 3. Ideas -->
+          <article class="card result-card result-card--ideas">
+            <header class="result-card-header">
+              <span class="cat-emoji" aria-hidden="true">💡</span>
+              <h2 class="result-card-title" data-i18n="catIdeas">Готовые идеи для следующих видео и Shorts</h2>
+            </header>
+            <div id="ideasList" class="result-list"></div>
+          </article>
+
+          <!-- 4. Top-3 Insights -->
+          <article class="card result-card result-card--insights">
+            <header class="result-card-header">
+              <span class="cat-emoji" aria-hidden="true">🏆</span>
+              <h2 class="result-card-title" data-i18n="catInsights">Топ-3 самых важных инсайта с наибольшим откликом</h2>
+            </header>
+            <div id="insightsList" class="result-list"></div>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p data-i18n="footerNote">YT Comment Miner · Работает полностью в браузере · Без бэкенда и трекинга</p>
+    </footer>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
