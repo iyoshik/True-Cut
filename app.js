@@ -47,18 +47,41 @@
     }
   }
 
+  function formatLikesCount(count, lang = "ru") {
+    const n = Math.max(0, Math.round(Number(count) || 0));
+    if (lang === "en") {
+      return `${n} ${n === 1 ? "like" : "likes"}`;
+    }
+    const mod10 = n % 10;
+    const mod100 = n % 100;
+    let word = "лайков";
+    if (mod10 === 1 && mod100 !== 11) {
+      word = "лайк";
+    } else if (mod10 >= 2 && mod10 <= 4 && !(mod100 >= 12 && mod100 <= 14)) {
+      word = "лайка";
+    }
+    return `${n} ${word}`;
+  }
+
   // =========================================================================
   // Internationalization (RU / EN)
   // =========================================================================
   const I18N = {
     ru: {
-      appSubtitle: "Анализ комментариев YouTube и поиск инсайтов аудитории",
+      appSubtitle: "Честный срез комментариев YouTube",
+      heroTitle: "Что на самом деле пишут под вашим видео",
+      heroSubtitle:
+        "Вставьте ссылку — через минуту получите боли зрителей, вопросы без ответа и идеи для следующих роликов. Всё из живых комментариев.",
       apiSettingsTitle: "Настройки API",
       apiStatusReady: "Ключи готовы",
       apiStatusMissing: "Ключи не заданы",
       apiStatusPartial: "Нужен ещё 1 ключ",
-      apiPrivacyNote:
-        "Ключи хранятся только локально в вашем браузере (localStorage) и отправляются напрямую в официальные API Google.",
+      apiSecurityNote:
+        "Безопасно: ключи читают только открытые комментарии, доступа к вашему каналу у них нет. Они хранятся только в вашем браузере и никуда не отправляются.",
+      apiGuideTitle: "Как получить 2 бесплатных ключа за 2 минуты",
+      apiGuideStep1: " — нажать Create API key и вставить в поле Gemini.",
+      apiGuideStep2:
+        " — нажать Enable, затем в Credentials создать API key и вставить в поле YouTube.",
       ytKeyLabel: "YouTube Data API v3 Key",
       ytKeyLink: "Получить в Google Cloud Console ↗",
       ytKeyPlaceholder: "Вставьте ключ YouTube Data API v3 (AIzaSy...)",
@@ -80,6 +103,10 @@
       depth300: "300 комментариев (глубокий анализ)",
       analyzeBtn: "Проанализировать комментарии",
       analyzingBtn: "Идёт анализ...",
+      analyzeTrustNote: "Работает в браузере. Ключи остаются у вас.",
+      demoReportBtn: "Посмотреть пример разбора (без ключей)",
+      demoBadge: "Демо-пример",
+      toastDemoLoaded: "Открыт пример отчёта (без API-ключей)",
       step1: "Извлекаем ID видео...",
       step2: "Загружаем комментарии с YouTube...",
       step2Page: (page, max) => `Загружаем комментарии с YouTube (страница ${page} из ${max})...`,
@@ -98,13 +125,16 @@
       toastCopyError: "Не удалось скопировать в буфер обмена.",
       downloadMdBtn: "Скачать .md файл",
       toastDownloaded: "Файл отчета .md скачан",
-      catPains: "Главные боли, проблемы и возражения зрителей",
-      catQuestions: "Прямые вопросы аудитории",
+      catPains: "Главные боли и возражения",
+      catQuestions: "Прямые вопросы без ответа",
       catIdeas: "Готовые идеи для следующих видео и Shorts",
-      catInsights: "Топ-3 самых важных инсайта с наибольшим откликом",
-      likesLabel: (n) => `👍 ${n}`,
-      emptyCategory: "В выбранных комментариях не найдено явных пунктов для этой категории.",
-      footerNote: "YT Comment Miner · Работает полностью в браузере · Без бэкенда и трекинга",
+      catInsights: "Топ-3 инсайта по лайкам",
+      likesLabel: (n) => `👍 ${formatLikesCount(n, "ru")}`,
+      hookLabel: "Крючок:",
+      quoteBasisLabel: "По комментарию:",
+      openCommentLink: "Открыть комментарий ↗",
+      emptyCategory: "Сильных сигналов для этой категории в комментариях не нашлось.",
+      footerNote: "True Cut · Анализ комментариев YouTube без бэкенда и трекинга",
       // Errors
       errMissingYtKey: "Укажите YouTube Data API v3 Key в блоке «Настройки API».",
       errMissingGeminiKey: "Укажите Google Gemini API Key в блоке «Настройки API».",
@@ -131,22 +161,33 @@
       errGeminiGeneric: (msg) => `Ошибка Gemini API: ${msg}`,
       errNetwork: "Сетевая ошибка при обращении к API. Проверьте подключение к интернету или блокировщики рекламы.",
       // Markdown report labels
-      mdTitle: "Отчет анализа комментариев YouTube",
-      mdVideo: "Видео",
+      mdTitle: "True Cut — Отчет анализа комментариев YouTube",
+      mdVideoTitle: "Ролик",
+      mdChannel: "Канал",
+      mdVideo: "Ссылка",
       mdDate: "Дата",
       mdCount: "Проанализировано комментариев",
       mdExamples: "Примеры из комментариев",
       mdFormat: "Формат",
-      mdLikes: "Лайков",
+      mdHook: "Крючок",
+      mdQuoteBasis: "По комментарию",
+      mdSignature: "Сгенерировано в True Cut",
     },
     en: {
-      appSubtitle: "YouTube comment analysis & audience insight discovery",
+      appSubtitle: "Honest YouTube comment breakdown",
+      heroTitle: "What your viewers are really telling you",
+      heroSubtitle:
+        "Paste a video link. In a minute you get audience pains, unanswered questions and next-video ideas, pulled straight from the comments.",
       apiSettingsTitle: "API Settings",
       apiStatusReady: "Keys ready",
       apiStatusMissing: "Keys missing",
       apiStatusPartial: "1 key missing",
-      apiPrivacyNote:
-        "Keys are stored strictly locally in your browser (localStorage) and sent directly to official Google APIs.",
+      apiSecurityNote:
+        "Safe by design: these keys only read public comments and have no access to your channel. They stay locally in your browser and are never sent anywhere else.",
+      apiGuideTitle: "How to get 2 free API keys in 2 minutes",
+      apiGuideStep1: " — click Create API key and paste it into the Gemini field.",
+      apiGuideStep2:
+        " — click Enable, then create an API key in Credentials and paste it into the YouTube field.",
       ytKeyLabel: "YouTube Data API v3 Key",
       ytKeyLink: "Get it in Google Cloud Console ↗",
       ytKeyPlaceholder: "Paste YouTube Data API v3 key (AIzaSy...)",
@@ -168,6 +209,10 @@
       depth300: "300 comments (deep analysis)",
       analyzeBtn: "Analyze Comments",
       analyzingBtn: "Analyzing...",
+      analyzeTrustNote: "Runs in your browser. Your keys stay with you.",
+      demoReportBtn: "View sample report (no keys needed)",
+      demoBadge: "Sample report",
+      toastDemoLoaded: "Sample report loaded (no API keys used)",
       step1: "Extracting video ID...",
       step2: "Loading comments from YouTube...",
       step2Page: (page, max) => `Loading comments from YouTube (page ${page} of ${max})...`,
@@ -186,13 +231,16 @@
       toastCopyError: "Failed to copy report to clipboard.",
       downloadMdBtn: "Download .md file",
       toastDownloaded: "Markdown report downloaded",
-      catPains: "Top Audience Pains, Problems & Objections",
-      catQuestions: "Direct Audience Questions",
+      catPains: "Top Pains & Objections",
+      catQuestions: "Direct Unanswered Questions",
       catIdeas: "Ready-to-Make Video & Shorts Ideas",
-      catInsights: "Top-3 High-Impact Insights (Most Liked)",
-      likesLabel: (n) => `👍 ${n}`,
-      emptyCategory: "No clear items found for this category in the analyzed comments.",
-      footerNote: "YT Comment Miner · Runs 100% in your browser · No backend or tracking",
+      catInsights: "Top 3 Insights by Likes",
+      likesLabel: (n) => `👍 ${formatLikesCount(n, "en")}`,
+      hookLabel: "Hook:",
+      quoteBasisLabel: "From comment:",
+      openCommentLink: "Open comment ↗",
+      emptyCategory: "No strong signals found for this category in these comments.",
+      footerNote: "True Cut · YouTube comment analysis with no backend or tracking",
       // Errors
       errMissingYtKey: "Please enter your YouTube Data API v3 Key in API Settings.",
       errMissingGeminiKey: "Please enter your Google Gemini API Key in API Settings.",
@@ -219,13 +267,17 @@
       errGeminiGeneric: (msg) => `Gemini API error: ${msg}`,
       errNetwork: "Network error while contacting API. Check your internet connection or ad blocker.",
       // Markdown report labels
-      mdTitle: "YouTube Comment Analysis Report",
-      mdVideo: "Video",
+      mdTitle: "True Cut — YouTube Comment Analysis Report",
+      mdVideoTitle: "Video Title",
+      mdChannel: "Channel",
+      mdVideo: "Link",
       mdDate: "Date",
       mdCount: "Comments analyzed",
       mdExamples: "Comment examples",
       mdFormat: "Format",
-      mdLikes: "Likes",
+      mdHook: "Hook",
+      mdQuoteBasis: "From comment",
+      mdSignature: "Generated with True Cut",
     },
   };
 
@@ -260,6 +312,7 @@
     depthSelect: document.getElementById("depthSelect"),
     analyzeBtn: document.getElementById("analyzeBtn"),
     analyzeBtnText: document.getElementById("analyzeBtnText"),
+    demoReportBtn: document.getElementById("demoReportBtn"),
     btnSpinner: document.querySelector(".btn-spinner"),
     progressBox: document.getElementById("progressBox"),
     progressBarFill: document.getElementById("progressBarFill"),
@@ -269,6 +322,10 @@
     errorBox: document.getElementById("errorBox"),
     errorMessage: document.getElementById("errorMessage"),
     resultsSection: document.getElementById("resultsSection"),
+    reportVideoMeta: document.getElementById("reportVideoMeta"),
+    reportDemoBadge: document.getElementById("reportDemoBadge"),
+    reportChannelTitle: document.getElementById("reportChannelTitle"),
+    reportVideoTitle: document.getElementById("reportVideoTitle"),
     statAnalyzedCount: document.getElementById("statAnalyzedCount"),
     statSubMeta: document.getElementById("statSubMeta"),
     copyMdBtn: document.getElementById("copyMdBtn"),
@@ -278,6 +335,11 @@
     questionsList: document.getElementById("questionsList"),
     ideasList: document.getElementById("ideasList"),
     insightsList: document.getElementById("insightsList"),
+    painsCount: document.getElementById("painsCount"),
+    questionsCount: document.getElementById("questionsCount"),
+    ideasCount: document.getElementById("ideasCount"),
+    insightsCount: document.getElementById("insightsCount"),
+    sectionToggles: document.querySelectorAll(".result-card-toggle"),
     toast: document.getElementById("toast"),
   };
 
@@ -387,6 +449,9 @@
     updateApiStatusBadge();
 
     if (state.lastReport) {
+      if (state.lastReport.isDemo) {
+        state.lastReport = buildDemoReport(state.lang);
+      }
       renderResults(state.lastReport);
     }
   }
@@ -394,6 +459,9 @@
   function setLoading(isLoading) {
     state.isLoading = isLoading;
     dom.analyzeBtn.disabled = isLoading;
+    if (dom.demoReportBtn) {
+      dom.demoReportBtn.disabled = isLoading;
+    }
     dom.videoUrl.disabled = isLoading;
     dom.depthSelect.disabled = isLoading;
     dom.btnSpinner.hidden = !isLoading;
@@ -432,6 +500,30 @@
   // =========================================================================
   // YouTube Data API v3 Client
   // =========================================================================
+  async function fetchYouTubeVideoMetadata(videoId, apiKey) {
+    try {
+      const params = new URLSearchParams({
+        part: "snippet",
+        id: videoId,
+        key: apiKey,
+      });
+      const endpoint = `https://www.googleapis.com/youtube/v3/videos?${params.toString()}`;
+      const response = await fetch(endpoint, { method: "GET" });
+      if (!response.ok) {
+        return { title: "", channelTitle: "" };
+      }
+      const data = await response.json();
+      const snippet = data?.items?.[0]?.snippet;
+      return {
+        title: typeof snippet?.title === "string" ? snippet.title.trim() : "",
+        channelTitle:
+          typeof snippet?.channelTitle === "string" ? snippet.channelTitle.trim() : "",
+      };
+    } catch {
+      return { title: "", channelTitle: "" };
+    }
+  }
+
   async function fetchYouTubeComments(videoId, apiKey, targetDepth, onPageProgress) {
     const maxPages = targetDepth >= 300 ? 3 : 1;
     let nextPageToken = "";
@@ -481,7 +573,8 @@
       totalFetched += items.length;
 
       for (const item of items) {
-        const snippet = item?.snippet?.topLevelComment?.snippet;
+        const topComment = item?.snippet?.topLevelComment;
+        const snippet = topComment?.snippet;
         if (!snippet || typeof snippet.textDisplay !== "string") continue;
 
         const normalizedText = snippet.textDisplay.replace(/\s+/g, " ").trim();
@@ -491,9 +584,27 @@
         if (seenTexts.has(dedupeKey)) continue;
         seenTexts.add(dedupeKey);
 
+        const commentId =
+          typeof topComment?.id === "string" && topComment.id.trim()
+            ? topComment.id.trim()
+            : typeof item?.id === "string" && item.id.trim()
+              ? item.id.trim()
+              : "";
+        const commentUrl = commentId
+          ? `https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}&lc=${encodeURIComponent(commentId)}`
+          : "";
+
+        const parentId =
+          typeof snippet.parentId === "string" && snippet.parentId.trim()
+            ? snippet.parentId.trim()
+            : "";
+
         cleanedComments.push({
+          id: commentId,
+          url: commentUrl,
           text: normalizedText,
           likes: Number.isFinite(Number(snippet.likeCount)) ? Number(snippet.likeCount) : 0,
+          ...(parentId ? { parentId } : {}),
         });
       }
 
@@ -680,43 +791,90 @@
   }
 
   async function analyzeCommentsWithGemini(comments, apiKey, lang, onStatusUpdate) {
-
-    const formattedComments = comments
-      .map((c) => {
-        const clipped = c.text.length > 700 ? `${c.text.slice(0, 700)}…` : c.text;
-        return `[Лайков: ${c.likes}] ${clipped}`;
-      })
-      .join("\n");
-
+    const totalCount = comments.length;
     const isRu = lang === "ru";
+
+    const commentsPayload = comments.map((c, idx) => {
+      const clipped = c.text.length > 700 ? `${c.text.slice(0, 700)}…` : c.text;
+      const entry = {
+        id: c.id || `c_${idx + 1}`,
+        text: clipped,
+        likes: c.likes,
+      };
+      if (c.parentId) entry.parentId = c.parentId;
+      return entry;
+    });
 
     const systemPrompt = isRu
       ? [
-          "Ты — опытный продуктовый аналитик, контент-стратег и исследователь YouTube-аудитории.",
-          "Проанализируй предоставленные комментарии под видео и верни СТРОГО валидный JSON по заданной схеме.",
-          "Весь текст ответа обязан быть на русском языке (кроме оригинальных цитат комментариев, если они на другом языке).",
-          "Опирайся только на реальные комментарии из списка, не выдумывай факты и числа лайков.",
-          "Категории:",
-          "1. pains (3–6 пунктов): главные боли, проблемы, фрустрации и возражения зрителей; в examples приведи 1–3 коротких реальных цитаты из комментов.",
-          "2. questions (3–6 пунктов): прямые вопросы аудитории, на которые автору стоит ответить; в context объясни суть запроса.",
-          "3. ideas (4–6 пунктов): готовые идеи для следующих видео и Shorts с цепляющими заголовками; в format укажи «Видео» или «Shorts», в concept — краткий угол подачи.",
-          "4. insights (ровно 3 пункта): Топ-3 самых важных инсайта с наибольшим откликом (лайками), отсортированных по значимости и числу лайков; укажи реальное число likes из комментариев и краткое обоснование в evidence.",
+          "РОЛЬ",
+          "Ты — редактор YouTube-продакшена. Ты не пишешь отчёты и не делаешь абстрактных выводов. Ты вытаскиваешь только сильное сырьё для сценариев: боль, вопрос, крючок, факт с высокими лайками. Пишешь сухо, живо и по делу — как человек, который говорит вслух.",
+          "",
+          "ВХОД",
+          `Массив из ${totalCount} комментариев: id, text, likes, parentId (если есть). Ничего вне этого массива не существует.`,
+          "Весь текст ответа — на русском языке (дословные цитаты можно оставлять на языке автора).",
+          "",
+          "ЖЁСТКИЕ ЗАПРЕТЫ (нарушение = брак)",
+          "1. ЗАПРЕЩЕНЫ статистические и канцелярские штампы: «Зафиксировано в X из Y», «1 из 288», «X из N комментариев», «Доля от общей массы», «давайте разберёмся», «зрители отмечают», «комментаторы отмечают», «аудитория интересуется», «аудитория сталкивается», «пользователи выражают», «высокий отклик», «сильнее всего цепляет точное узнавание», «важно отметить», «стоит подчеркнуть», «в современном мире», «в данном видео», «играет важную роль», «глубокий», «уникальный», «комплексный», «трансформационный», «трансформация», «дно», «ресурсное», «феномен», «послание», «прилив энергии», «этап переходных процессов», «синдром самозванца», «чувство изоляции», «терапевтический эффект», «глубинный разбор», «массово», «это не просто X, это Y», «не секрет, что», «в конечном счёте».",
+          "2. ЗАПРЕЩЕНО додумывать образы, диагнозы и трактовки, которых нет в исходной цитате: никакого «доверилась душе», «это не кризис», «завершение цикла», «личное послание», если этих смыслов буквально нет в тексте комментария.",
+          "3. Строго сверяй каждый инсайт, боль и идею с текстом комментария по comment_id / evidence_comment_id: не подменяй смысл цитаты.",
+          "4. Запрещено писать «зрители», «аудитория», «пользователи» как подлежащее и использовать оценочные прилагательные без фактов («мощный», «сильный», «трогательный», «вдохновляющий»).",
+          "5. Оригинальные опечатки автора оставляй ТОЛЬКО внутри дословных цитат (quote, question). В заголовках, описаниях, крючках и пересказе пиши грамотно и чисто.",
+          "",
+          "ПОРОГ СИГНАЛА (НЕ РАЗДУВАЙ ШУМ)",
+          "- НЕ выдавай единичные комментарии с 0–2 лайками за «главные боли» или «готовые идеи для съёмки».",
+          "- Опирайся на реальный резонанс (высокие лайки: 30+ / 50+ / 100+, либо верхний эшелон лайков в выборке) или на реальные повторы одной и той же темы в нескольких независимых комментариях.",
+          "- Если сильных болей, вопросов или идей мало — верни меньше пунктов (1–2) или пустой массив []. Никогда не добивай список слабым шумом ради количества.",
+          "",
+          "ПРАВИЛО КРЮЧКА (content_ideas[].hook)",
+          "- Максимум 12–14 слов. Одна живая фраза для старта ролика, без канцелярита, без запятых и тире.",
+          "- Крючок НЕ дублирует дословно цитату (цитата идёт отдельно в quote) и НЕ добавляет выдуманных смыслов, которых нет в quote.",
+          "- Чередуй подачу крючка (вопрос, смелое утверждение, недосказанность, микроистория), но НЕ выводи служебные метки углов вроде «[Shorts · Смелое]» или «[Видео · Любопытство]».",
+          "",
+          "СТРУКТУРА JSON",
+          "1. pains (0–5 пунктов): только реальные боли/возражения с высокими лайками или повторами; title — короткая суть грамотным языком; description — 1 сухая строка по факту (без «X из Y» и без воды); examples — 1–3 дословные цитаты { quote, likes, comment_id }.",
+          "2. questions (0–5 пунктов): дословные вопросы без переписывания (question), короткий факт в context (при необходимости — иначе пустая строка), точные likes и comment_id.",
+          "3. content_ideas (0–5 пунктов): только на сильном сигнале; title (готовый заголовок с цифрой, конфликтом или цитатой), format (строго «Видео» или «Shorts»), hook (короткая живая фраза по правилу выше), quote (дословная цитата-основа), comment_id (точный id комментария).",
+          "4. top_insights (0–3 пункта): сухая привязка к факту без абстрактных выводов — суть/цитата комментария (insight), краткая опора на текст без штампов (evidence), точное число likes и точный comment_id (или evidence_comment_id), отсортировано по убыванию likes.",
         ].join("\n")
       : [
-          "You are an expert product researcher and YouTube content strategist.",
-          "Analyze the provided YouTube comments and return STRICTLY valid JSON matching the requested schema.",
-          "Write the entire analysis in English (short verbatim comment quotes may stay in their original language with brief English context if needed).",
-          "Ground every point strictly in the provided comments; never fabricate quotes or like counts.",
-          "Categories:",
-          "1. pains (3–6 items): top audience pains, problems, frustrations, and objections; include 1–3 short verbatim comment quotes in examples.",
-          "2. questions (3–6 items): direct audience questions worth answering; briefly explain why viewers ask in context.",
-          "3. ideas (4–6 items): ready-to-make next video & Shorts ideas with catchy titles; set format to 'Video' or 'Shorts', and explain the angle in concept.",
-          "4. insights (strictly 3 items): Top-3 most important insights backed by the highest like counts, sorted by impact/likes; provide the actual likes number from the comments and brief evidence.",
+          "ROLE",
+          "You are a YouTube production editor. Do not write essays or abstract summaries. Extract only high-signal script fuel: concrete pains, verbatim questions, sharp hooks, and top-liked facts. Speak plainly and concisely.",
+          "",
+          "INPUT",
+          `Array of ${totalCount} comments: id, text, likes, parentId (if present). Nothing outside this array exists.`,
+          "Write the output in English (verbatim quotes may stay in their original language).",
+          "",
+          "HARD PROHIBITIONS (violation = invalid output)",
+          "1. FORBIDDEN statistical filler & clichés: 'Recorded in X out of Y', '1 out of 288', 'X out of N comments', 'Share of total comments', 'viewers note', 'commenters note', 'audience is interested', 'audience expresses', 'high engagement', 'recognition wins most', delve, dive in, it's not just X it's Y, game-changer, unlock, elevate, seamless, robust, leverage, in this video, important to note, worth highlighting, deep dive, unique, comprehensive, transformation, rock bottom, resourceful state, phenomenon, personal message, surge of energy, transitional phase, imposter syndrome, sense of isolation, therapeutic effect, massively, ultimately.",
+          "2. NEVER invent metaphors, diagnoses, or interpretations absent from the source quote (e.g., no 'trusted her soul', 'it's not a crisis', 'end of a cycle', 'personal message' unless literally stated in the comment).",
+          "3. Strictly verify every insight, pain, and idea against the actual text of comment_id / evidence_comment_id: never distort or substitute the quote's meaning.",
+          "4. NEVER use 'viewers', 'the audience', or 'users' as the grammatical subject, and avoid unsupported hype adjectives ('powerful', 'strong', 'touching', 'inspiring').",
+          "5. Keep original user typos ONLY inside verbatim quotes (quote, question). Write clean, grammatically correct prose in titles, summaries, hooks, and context.",
+          "",
+          "SIGNAL THRESHOLD (DO NOT INFLATE NOISE)",
+          "- NEVER present single 0–2 like comments as 'main pains' or 'ready-to-film video ideas'.",
+          "- Focus on real resonance (high likes: 30+ / 50+ / 100+, or the top-liked tier in the sample) or genuine repeated themes across multiple independent comments.",
+          "- If strong pains, questions, or ideas are scarce, return fewer items (1–2) or an empty array []. Never pad lists with weak signals.",
+          "",
+          "HOOK RULE (content_ideas[].hook)",
+          "- Max 12–14 words. One lively spoken opening line, zero fluff, no commas or dashes.",
+          "- Must NOT duplicate the quote verbatim (the quote goes separately in quote) and must NOT invent meanings absent from the quote.",
+          "- Vary hook delivery internally (question, bold claim, curiosity gap, micro-story), but NEVER print raw angle tags like '[Shorts · Bold]' or '[Video · Curiosity]'.",
+          "",
+          "JSON STRUCTURE",
+          "1. pains (0–5 items): only high-signal pains/objections; title — crisp clean wording; description — 1 dry factual line (no 'X out of Y' filler); examples — 1–3 verbatim quotes { quote, likes, comment_id }.",
+          "2. questions (0–5 items): verbatim questions (question), brief factual context (or empty string), exact likes and comment_id.",
+          "3. content_ideas (0–5 items): only from strong signals; title (ready title with number, conflict, or quote), format (strictly 'Video' or 'Shorts'), hook (per hook rule above), quote (verbatim comment quote), comment_id (exact comment id).",
+          "4. top_insights (0–3 items): dry factual anchor with zero abstract conclusions — concrete quote/fact (insight), concise text anchor (evidence), exact likes and comment_id, sorted by likes descending.",
         ].join("\n");
 
+    const maxLikesInSample = comments.reduce((max, c) => Math.max(max, c.likes || 0), 0);
+    const highLikesCount = comments.filter((c) => (c.likes || 0) >= 10).length;
+
     const userPrompt = isRu
-      ? `Вот ${comments.length} комментариев под YouTube-видео (с количеством лайков). Проведи глубокий анализ аудитории:\n\n${formattedComments}`
-      : `Here are ${comments.length} YouTube comments (with like counts). Perform a deep audience analysis:\n\n${formattedComments}`;
+      ? `Входной массив комментариев (всего ${totalCount}, максимум лайков: ${maxLikesInSample}, комментариев с 10+ лайками: ${highLikesCount}). Не пиши фразы «X из ${totalCount}» и не бери шум с 0–2 лайками, если есть сильные комментарии:\n${JSON.stringify(commentsPayload)}`
+      : `Input comments array (total ${totalCount}, max likes: ${maxLikesInSample}, comments with 10+ likes: ${highLikesCount}). Do not write "X out of ${totalCount}" filler and skip 0–2 like noise when stronger comments exist:\n${JSON.stringify(commentsPayload)}`;
 
     const requestBody = {
       systemInstruction: {
@@ -729,7 +887,7 @@
         },
       ],
       generationConfig: {
-        temperature: 0.4,
+        temperature: 0.25,
         responseMimeType: "application/json",
         responseSchema: {
           type: "OBJECT",
@@ -743,7 +901,15 @@
                   description: { type: "STRING" },
                   examples: {
                     type: "ARRAY",
-                    items: { type: "STRING" },
+                    items: {
+                      type: "OBJECT",
+                      properties: {
+                        quote: { type: "STRING" },
+                        likes: { type: "INTEGER" },
+                        comment_id: { type: "STRING" },
+                      },
+                      required: ["quote", "likes", "comment_id"],
+                    },
                   },
                 },
                 required: ["title", "description", "examples"],
@@ -756,23 +922,30 @@
                 properties: {
                   question: { type: "STRING" },
                   context: { type: "STRING" },
+                  likes: { type: "INTEGER" },
+                  comment_id: { type: "STRING" },
                 },
-                required: ["question", "context"],
+                required: ["question", "context", "likes", "comment_id"],
               },
             },
-            ideas: {
+            content_ideas: {
               type: "ARRAY",
               items: {
                 type: "OBJECT",
                 properties: {
                   title: { type: "STRING" },
-                  format: { type: "STRING" },
-                  concept: { type: "STRING" },
+                  format: {
+                    type: "STRING",
+                    enum: isRu ? ["Видео", "Shorts"] : ["Video", "Shorts"],
+                  },
+                  hook: { type: "STRING" },
+                  quote: { type: "STRING" },
+                  comment_id: { type: "STRING" },
                 },
-                required: ["title", "format", "concept"],
+                required: ["title", "format", "hook", "quote", "comment_id"],
               },
             },
-            insights: {
+            top_insights: {
               type: "ARRAY",
               items: {
                 type: "OBJECT",
@@ -780,12 +953,13 @@
                   insight: { type: "STRING" },
                   evidence: { type: "STRING" },
                   likes: { type: "INTEGER" },
+                  comment_id: { type: "STRING" },
                 },
-                required: ["insight", "evidence", "likes"],
+                required: ["insight", "evidence", "likes", "comment_id"],
               },
             },
           },
-          required: ["pains", "questions", "ideas", "insights"],
+          required: ["pains", "questions", "content_ideas", "top_insights"],
         },
       },
     };
@@ -802,7 +976,7 @@
     }
 
     const parsed = parseGeminiJson(rawText);
-    return normalizeAnalysis(parsed);
+    return normalizeAnalysis(parsed, comments);
   }
 
   function mapGeminiError(status, payload) {
@@ -856,61 +1030,586 @@
     }
   }
 
-  function normalizeAnalysis(raw) {
+  function normalizeAnalysis(raw, sourceComments = []) {
     const safeStr = (val) => (typeof val === "string" ? val.trim() : "");
     const safeNum = (val) => {
       const n = Number(val);
       return Number.isFinite(n) && n >= 0 ? Math.round(n) : 0;
     };
 
+    // Strip any leaked raw angle tags or statistical filler sentences from non-quote fields
+    const stripSlopArtifacts = (text) => {
+      let cleaned = safeStr(text);
+      if (!cleaned) return "";
+      cleaned = cleaned
+        .replace(
+          /\s*\[(?:Shorts|Видео|Video)\s*[·•|/:-]\s*(?:Смелое|Вопрос|Любопытство|История|Bold|Question|Curiosity|Story)\]\s*/gi,
+          " "
+        )
+        .replace(/Зафиксировано\s+в\s+\d+\s+из\s+\d+[^.!?]*[.!?]?/gi, "")
+        .replace(/Доля\s+от\s+общей\s+массы[^.!?]*[.!?]?/gi, "")
+        .replace(/Recorded\s+in\s+\d+\s+out\s+of\s+\d+[^.!?]*[.!?]?/gi, "")
+        .replace(/Share\s+of\s+total\s+comments[^.!?]*[.!?]?/gi, "")
+        .replace(/\s+/g, " ")
+        .trim();
+      return cleaned;
+    };
+
+    const cleanFormat = (val) => {
+      const rawFmt = safeStr(val);
+      if (!rawFmt) return "";
+      if (/short/i.test(rawFmt)) return "Shorts";
+      if (/видео/i.test(rawFmt)) return "Видео";
+      if (/video/i.test(rawFmt)) return "Video";
+      return rawFmt.replace(/\s*[·•|/].*$/, "").trim();
+    };
+
+    const normalizeForMatch = (text) =>
+      safeStr(text)
+        .replace(/^[«"']+|[»"']+$/g, "")
+        .replace(/…|\.{3}$/g, "")
+        .replace(/\s+/g, " ")
+        .toLowerCase();
+
+    const textMatchesComment = (commentObj, needle) => {
+      if (!commentObj || !needle || needle.length < 10) return false;
+      const hay = commentObj.text.toLowerCase();
+      return hay.includes(needle.slice(0, 36)) || hay.includes(needle.slice(0, 20));
+    };
+
+    const resolveCommentMeta = (commentRef, textHint) => {
+      const needle = normalizeForMatch(textHint);
+      let byRef = null;
+
+      if (commentRef !== undefined && commentRef !== null && commentRef !== "") {
+        const refStr = String(commentRef).trim();
+        byRef = sourceComments.find((c) => c.id && c.id === refStr) || null;
+
+        if (!byRef) {
+          const syntheticMatch = refStr.match(/^(?:c_|#)?(\d+)$/i);
+          if (syntheticMatch) {
+            const idx = Number(syntheticMatch[1]);
+            if (Number.isInteger(idx) && idx >= 1 && idx <= sourceComments.length) {
+              byRef = sourceComments[idx - 1];
+            }
+          }
+        }
+      }
+
+      // Cross-verify ID match against quote text so comment_id and quote never drift apart
+      if (byRef && (!needle || needle.length < 10 || textMatchesComment(byRef, needle))) {
+        return byRef;
+      }
+
+      if (needle.length >= 10) {
+        const probeLong = needle.slice(0, 36);
+        const exactMatch = sourceComments.find((c) => c.text.toLowerCase().includes(probeLong));
+        if (exactMatch) return exactMatch;
+
+        const probeShort = needle.slice(0, 20);
+        const fallbackMatch = sourceComments.find((c) => c.text.toLowerCase().includes(probeShort));
+        if (fallbackMatch) return fallbackMatch;
+      }
+
+      return byRef;
+    };
+
+    const maxSampleLikes = sourceComments.reduce((max, c) => Math.max(max, c.likes || 0), 0);
+    const enforceSignalThreshold = maxSampleLikes >= 15;
+
     const pains = Array.isArray(raw?.pains)
       ? raw.pains
-          .map((item) => ({
-            title: safeStr(item?.title),
-            description: safeStr(item?.description),
-            examples: Array.isArray(item?.examples)
-              ? item.examples.map(safeStr).filter(Boolean)
-              : [],
-          }))
-          .filter((item) => item.title || item.description)
+          .map((item) => {
+            const examples = Array.isArray(item?.examples)
+              ? item.examples
+                  .map((ex) => {
+                    if (typeof ex === "string") {
+                      const quote = safeStr(ex);
+                      if (!quote) return null;
+                      const matched = resolveCommentMeta(null, quote);
+                      return {
+                        quote,
+                        likes: matched ? matched.likes : null,
+                        commentUrl: matched ? matched.url : "",
+                      };
+                    }
+                    const quote = safeStr(ex?.quote || ex?.text);
+                    if (!quote) return null;
+                    const ref =
+                      ex?.comment_id ??
+                      ex?.evidence_comment_id ??
+                      ex?.commentId ??
+                      ex?.id ??
+                      ex?.commentIndex;
+                    const matched = resolveCommentMeta(ref, quote);
+                    const hasModelLikes = ex?.likes !== undefined && ex?.likes !== null;
+                    return {
+                      quote,
+                      likes: matched
+                        ? matched.likes
+                        : hasModelLikes
+                          ? safeNum(ex.likes)
+                          : null,
+                      commentUrl: matched ? matched.url : safeStr(ex?.commentUrl),
+                    };
+                  })
+                  .filter(Boolean)
+              : item?.quote
+                ? (() => {
+                    const quote = safeStr(item.quote);
+                    const ref =
+                      item?.comment_id ??
+                      item?.evidence_comment_id ??
+                      item?.commentId ??
+                      item?.commentIndex;
+                    const matched = resolveCommentMeta(ref, quote);
+                    const hasModelLikes = item?.likes !== undefined && item?.likes !== null;
+                    return [
+                      {
+                        quote,
+                        likes: matched
+                          ? matched.likes
+                          : hasModelLikes
+                            ? safeNum(item.likes)
+                            : null,
+                        commentUrl: matched ? matched.url : safeStr(item?.commentUrl),
+                      },
+                    ];
+                  })()
+                : [];
+
+            return {
+              title: stripSlopArtifacts(item?.title || item?.summary),
+              description: stripSlopArtifacts(item?.description),
+              examples,
+            };
+          })
+          .filter((item) => {
+            if (!item.title && !item.description) return false;
+            if (!enforceSignalThreshold || item.examples.length === 0) return true;
+            // Drop isolated 0-2 like single-comment noise when stronger comments exist
+            const maxPainLikes = item.examples.reduce(
+              (max, ex) => Math.max(max, ex.likes ?? 0),
+              0
+            );
+            return maxPainLikes >= 3 || item.examples.length >= 2;
+          })
       : [];
 
     const questions = Array.isArray(raw?.questions)
       ? raw.questions
-          .map((item) => ({
-            question: safeStr(item?.question),
-            context: safeStr(item?.context),
-          }))
-          .filter((item) => item.question)
+          .map((item) => {
+            const question = safeStr(item?.question);
+            if (!question) return null;
+            const ref =
+              item?.comment_id ??
+              item?.evidence_comment_id ??
+              item?.commentId ??
+              item?.id ??
+              item?.commentIndex;
+            const matched = resolveCommentMeta(ref, question);
+            const hasModelLikes = item?.likes !== undefined && item?.likes !== null;
+            return {
+              question,
+              context: stripSlopArtifacts(item?.context),
+              likes: matched
+                ? matched.likes
+                : hasModelLikes
+                  ? safeNum(item.likes)
+                  : null,
+              commentUrl: matched ? matched.url : safeStr(item?.commentUrl),
+            };
+          })
+          .filter(Boolean)
       : [];
 
-    const ideas = Array.isArray(raw?.ideas)
-      ? raw.ideas
-          .map((item) => ({
-            title: safeStr(item?.title),
-            format: safeStr(item?.format),
-            concept: safeStr(item?.concept),
-          }))
-          .filter((item) => item.title)
-      : [];
+    const rawIdeas = Array.isArray(raw?.content_ideas)
+      ? raw.content_ideas
+      : Array.isArray(raw?.ideas)
+        ? raw.ideas
+        : [];
 
-    const insights = Array.isArray(raw?.insights)
-      ? raw.insights
-          .slice(0, 3)
-          .map((item) => ({
-            insight: safeStr(item?.insight),
-            evidence: safeStr(item?.evidence),
-            likes: safeNum(item?.likes),
-          }))
-          .filter((item) => item.insight)
-      : [];
+    const ideas = rawIdeas
+      .map((item) => {
+        const title = stripSlopArtifacts(item?.title);
+        if (!title) return null;
+        const quote = safeStr(item?.quote || item?.quoteBasis);
+        const ref =
+          item?.comment_id ??
+          item?.evidence_comment_id ??
+          item?.commentId ??
+          item?.id ??
+          item?.commentIndex;
+        const matched = resolveCommentMeta(ref, quote);
+        let hook = stripSlopArtifacts(item?.hook);
+        if (hook && quote && normalizeForMatch(hook) === normalizeForMatch(quote)) {
+          hook = "";
+        }
+        return {
+          title,
+          format: cleanFormat(item?.format),
+          hook,
+          quoteBasis: quote,
+          likes: matched ? matched.likes : null,
+          commentUrl: matched ? matched.url : safeStr(item?.commentUrl),
+          concept: stripSlopArtifacts(item?.concept),
+        };
+      })
+      .filter((item) => {
+        if (!item) return false;
+        if (!enforceSignalThreshold || item.likes === null) return true;
+        // Drop single 0-2 like noise ideas when video has high-resonance comments
+        return item.likes >= 3;
+      });
+
+    const rawInsights = Array.isArray(raw?.top_insights)
+      ? raw.top_insights
+      : Array.isArray(raw?.topInsights)
+        ? raw.topInsights
+        : Array.isArray(raw?.insights)
+          ? raw.insights
+          : [];
+
+    const insights = rawInsights
+      .map((item) => {
+        const insight = stripSlopArtifacts(item?.insight);
+        if (!insight) return null;
+        const ref =
+          item?.comment_id ??
+          item?.evidence_comment_id ??
+          item?.commentId ??
+          item?.id ??
+          item?.commentIndex;
+        const matched = resolveCommentMeta(ref, item?.quote || insight);
+        return {
+          insight,
+          evidence: stripSlopArtifacts(item?.evidence),
+          likes: matched ? matched.likes : safeNum(item?.likes),
+          commentUrl: matched ? matched.url : safeStr(item?.commentUrl),
+        };
+      })
+      .filter(Boolean)
+      .sort((a, b) => b.likes - a.likes)
+      .slice(0, 3);
 
     return { pains, questions, ideas, insights };
   }
 
   // =========================================================================
+  // Instant Demo Report (no API keys required)
+  // =========================================================================
+  function buildDemoReport(lang) {
+    const isRu = lang === "ru";
+    const generatedAt = new Date().toISOString();
+
+    if (isRu) {
+      return {
+        isDemo: true,
+        videoId: "demo-sample",
+        videoUrl: "",
+        videoTitle: "Как снимать видео дома без дорогого света — честный разбор сетапа за $150",
+        channelTitle: "Studio Craft · Демо-канал",
+        analyzedCount: 248,
+        fetchedCount: 300,
+        filteredCount: 52,
+        lang: "ru",
+        generatedAt,
+        analysis: {
+          pains: [
+            {
+              title: "Эхо в маленькой комнате портит впечатление от новой картинки",
+              description:
+                "После повторения схемы света голос всё равно звучит «как из бочки» из-за голых стен — акустику в ролике обошли стороной.",
+              examples: [
+                {
+                  quote: "Картинка стала в 3 раза лучше, но эхо в хрущёвке всё портит — что вешать на стены без ремонта?",
+                  likes: 184,
+                  commentUrl: "",
+                },
+                {
+                  quote: "Про петличку сказал, а про шумодав и реверберацию забыл, у меня на записи гудит системник.",
+                  likes: 97,
+                  commentUrl: "",
+                },
+              ],
+            },
+            {
+              title: "Нет списка доступных аналогов света под локальные магазины",
+              description:
+                "Часть показанных ламп снята с продажи или подорожала вдвое, а критерии замены в видео не названы.",
+              examples: [
+                {
+                  quote: "Этой панели нигде нет в наличии, напиши хоть 2–3 живых аналога до 5000 ₽.",
+                  likes: 132,
+                  commentUrl: "",
+                },
+                {
+                  quote: "У меня лампа на 45W мерцает в 50fps, какую брать, чтобы не было полос на кадре?",
+                  likes: 76,
+                  commentUrl: "",
+                },
+              ],
+            },
+            {
+              title: "Слишком быстрый проход по меню камеры на 08:40",
+              description:
+                "Выдержка 1/50, Кельвины и отключение авто-ISO пролистаны за 10 секунд без пояснения цифр.",
+              examples: [
+                {
+                  quote: "На 08:40 за 10 секунд пролистал меню Sony, я три раза ставил на паузу и так и не понял, где отключить авто-ISO.",
+                  likes: 118,
+                  commentUrl: "",
+                },
+              ],
+            },
+          ],
+          questions: [
+            {
+              question: "Какой софтбокс влезет в комнату шириной 2 метра, чтобы не упираться в стол?",
+              context: "Запрос от авторов со столом у стены, которым не подходит глубокий октобокс.",
+              likes: 154,
+              commentUrl: "",
+            },
+            {
+              question: "Можно ли добиться такой же картинки на iPhone/Android без беззеркалки?",
+              context: "Нужны конкретные настройки Blackmagic Camera App под тот же бюджетный свет.",
+              likes: 129,
+              commentUrl: "",
+            },
+            {
+              question: "Какие бесплатные плагины в DaVinci Resolve убирают шум и выравнивают тон кожи?",
+              context: "Ищут встроенные инструменты цветокоррекции и чистки звука без покупки платных LUT-паков.",
+              likes: 88,
+              commentUrl: "",
+            },
+          ],
+          ideas: [
+            {
+              title: "Студийный звук в комнате с голыми стенами: 3 трюка за 0 ₽",
+              format: "Видео",
+              angle: "question",
+              hook: "Как убрать эхо в пустой комнате без поролона на стенах?",
+              quoteBasis:
+                "Картинка стала в 3 раза лучше, но эхо в хрущёвке всё портит — что вешать на стены без ремонта?",
+              likes: 184,
+              commentUrl: "",
+            },
+            {
+              title: "Почему дешёвая лампа полосит на видео — фикс за 15 секунд",
+              format: "Shorts",
+              angle: "bold",
+              hook: "Твоя лампа не сломана и тебе не нужна новая.",
+              quoteBasis:
+                "У меня лампа на 45W мерцает в 50fps, какую брать, чтобы не было полос на кадре?",
+              likes: 76,
+              commentUrl: "",
+            },
+            {
+              title: "Sony FX30 против старого iPhone под одним светом за $150: угадай где что",
+              format: "Видео",
+              angle: "curiosity",
+              hook: "Что останется от разницы камер под одним светом за $150?",
+              quoteBasis:
+                "Можно ли добиться такой же картинки на iPhone/Android без беззеркалки?",
+              likes: 129,
+              commentUrl: "",
+            },
+            {
+              title: "Почему 10 секунд про меню Sony заставили ставить ролик на паузу",
+              format: "Shorts",
+              angle: "story",
+              hook: "Он трижды ставил ролик на паузу и не нашёл авто ISO.",
+              quoteBasis:
+                "На 08:40 за 10 секунд пролистал меню Sony, я три раза ставил на паузу и так и не понял, где отключить авто-ISO.",
+              likes: 118,
+              commentUrl: "",
+            },
+          ],
+          insights: [
+            {
+              insight: "«Реальная комната 10 м² со сдвинутым столом, а не студия за $20k» — главный запрос на доверие",
+              evidence: "Топовый комментарий под видео, повторился в нескольких ветках обсуждения.",
+              likes: 642,
+            },
+            {
+              insight: "«Плохую картинку простят, а эхо выключают на 15-й секунде»",
+              evidence: "Звук и акустика комнаты собрали больше запросов, чем апгрейд камеры.",
+              likes: 418,
+            },
+            {
+              insight: "Просьба вынести Кельвины, ISO и выдержку списком в описание",
+              evidence: "Повторяется в комментариях к фрагменту 08:40, чтобы не перематывать ролик перед съёмкой.",
+              likes: 289,
+            },
+          ],
+        },
+      };
+    }
+
+    return {
+      isDemo: true,
+      videoId: "demo-sample",
+      videoUrl: "",
+      videoTitle: "How to Film Clean YouTube Videos in a Tiny Bedroom — Honest $150 Setup",
+      channelTitle: "Studio Craft · Sample Channel",
+      analyzedCount: 248,
+      fetchedCount: 300,
+      filteredCount: 52,
+      lang: "en",
+      generatedAt,
+      analysis: {
+        pains: [
+          {
+            title: "Small-room echo ruins the upgraded lighting look",
+            description:
+              "Replicating the $150 light setup improves image quality, yet bare bedroom walls still leave harsh reverb untouched.",
+            examples: [
+              {
+                quote: "My footage looks 3x better now, but my apartment still sounds like a bathroom—what actually works without gluing foam everywhere?",
+                likes: 184,
+                commentUrl: "",
+              },
+              {
+                quote: "You covered the lav mic, but skipped fan noise and reverb cleanup completely.",
+                likes: 97,
+                commentUrl: "",
+              },
+            ],
+          },
+          {
+            title: "Out-of-stock budget lights with no regional alternatives",
+            description:
+              "Several featured panels are sold out or doubled in price, and the video gave no specs to pick flicker-free substitutes.",
+            examples: [
+              {
+                quote: "That key light is sold out everywhere—please list 2–3 flicker-free alternatives under $70.",
+                likes: 132,
+                commentUrl: "",
+              },
+              {
+                quote: "My cheap 45W LED flickers at 60fps, what spec should I check before buying?",
+                likes: 76,
+                commentUrl: "",
+              },
+            ],
+          },
+          {
+            title: "Camera menu walkthrough at 08:40 moved too fast",
+            description:
+              "Shutter speed 1/50, Kelvin white balance, and auto-ISO lock flashed past in 10 seconds without explaining the numbers.",
+            examples: [
+              {
+                quote: "At 08:40 you flew through the Sony menus in 10 seconds—I paused four times and still missed how you locked white balance.",
+                likes: 118,
+                commentUrl: "",
+              },
+            ],
+          },
+        ],
+        questions: [
+          {
+            question: "Which compact softbox fits in a 6-foot-wide bedroom behind a desk?",
+            context: "Wall-facing desk setups lack clearance for deep octaboxes.",
+            likes: 154,
+            commentUrl: "",
+          },
+          {
+            question: "Can I get this exact look on an iPhone or Android using the same $150 lights?",
+            context: "Phone creators want exact Blackmagic Camera App settings paired with this lighting.",
+            likes: 129,
+            commentUrl: "",
+          },
+          {
+            question: "Which free DaVinci Resolve tools fix skin tones and background hum without paid LUTs?",
+            context: "Beginners want a clean built-in workflow without paid color packs.",
+            likes: 88,
+            commentUrl: "",
+          },
+        ],
+        ideas: [
+          {
+            title: "Studio-Quality Voice in an Echoey Bedroom: 3 Zero-Budget Fixes",
+            format: "Video",
+            angle: "question",
+            hook: "How do you kill bedroom echo with zero foam?",
+            quoteBasis:
+              "My footage looks 3x better now, but my apartment still sounds like a bathroom—what actually works without gluing foam everywhere?",
+            likes: 184,
+            commentUrl: "",
+          },
+          {
+            title: "Why Your Cheap LED Light Flickers on Camera (15-Second Fix)",
+            format: "Shorts",
+            angle: "bold",
+            hook: "Your cheap light is fine and you can fix flicker now.",
+            quoteBasis:
+              "My cheap 45W LED flickers at 60fps, what spec should I check before buying?",
+            likes: 76,
+            commentUrl: "",
+          },
+          {
+            title: "$2,000 Camera vs. 3-Year-Old iPhone Under the Exact Same $150 Light",
+            format: "Video",
+            angle: "curiosity",
+            hook: "What happens when a phone shares one $150 light?",
+            quoteBasis:
+              "Can I get this exact look on an iPhone or Android using the same $150 lights?",
+            likes: 129,
+            commentUrl: "",
+          },
+          {
+            title: "The 10-Second Sony Menu Clip That Made People Pause Four Times",
+            format: "Shorts",
+            angle: "story",
+            hook: "He paused four times and still missed white balance lock.",
+            quoteBasis:
+              "At 08:40 you flew through the Sony menus in 10 seconds—I paused four times and still missed how you locked white balance.",
+            likes: 118,
+            commentUrl: "",
+          },
+        ],
+        insights: [
+          {
+            insight: "\"Actual 10x10 bedroom with the bed pushed aside instead of a $20k studio\"",
+            evidence: "Top-liked comment under the video, echoed across multiple reply threads.",
+            likes: 642,
+          },
+          {
+            insight: "\"Average video gets forgiven, room echo makes people click off in 15 seconds\"",
+            evidence: "Audio and echo fixes drew more requests than camera upgrades.",
+            likes: 418,
+          },
+          {
+            insight: "Request for Kelvin, ISO, and shutter numbers written down in the description",
+            evidence: "Repeated around the 08:40 timestamp to avoid scrubbing the timeline before every shoot.",
+            likes: 289,
+          },
+        ],
+      },
+    };
+  }
+
+  // =========================================================================
   // Results Renderer (Safe DOM APIs only — zero innerHTML on API content)
   // =========================================================================
+  const DEFAULT_OPEN_SECTIONS = new Set(["insights", "ideas"]);
+
+  function setReportSectionExpanded(toggleBtn, expanded) {
+    toggleBtn.setAttribute("aria-expanded", String(expanded));
+    const listId = toggleBtn.getAttribute("aria-controls");
+    const listEl = listId ? document.getElementById(listId) : null;
+    if (listEl) {
+      listEl.hidden = !expanded;
+    }
+  }
+
+  function resetReportSectionsToDefault() {
+    dom.sectionToggles.forEach((btn) => {
+      const section = btn.getAttribute("data-section");
+      setReportSectionExpanded(btn, DEFAULT_OPEN_SECTIONS.has(section));
+    });
+  }
+
   function createEl(tag, className, textContent) {
     const el = document.createElement(tag);
     if (className) el.className = className;
@@ -921,25 +1620,55 @@
   }
 
   function renderEmpty(container) {
-    container.replaceChildren(createEl("p", "empty-state", t("emptyCategory")));
+    container.innerHTML = "";
+    container.append(createEl("p", "empty-state", t("emptyCategory")));
   }
 
-  function renderResults(report) {
+  function renderResults(report, { resetSections = false } = {}) {
+    // Clear all result containers before rendering to prevent any duplicate output
+    dom.painsList.innerHTML = "";
+    dom.questionsList.innerHTML = "";
+    dom.ideasList.innerHTML = "";
+    dom.insightsList.innerHTML = "";
+    dom.statSubMeta.innerHTML = "";
+
+    if (resetSections) {
+      resetReportSectionsToDefault();
+    }
+
     dom.resultsSection.hidden = false;
     dom.statAnalyzedCount.textContent = String(report.analyzedCount);
 
+    // Update section item counts
+    if (dom.painsCount) dom.painsCount.textContent = String(report.analysis.pains.length);
+    if (dom.questionsCount) dom.questionsCount.textContent = String(report.analysis.questions.length);
+    if (dom.ideasCount) dom.ideasCount.textContent = String(report.analysis.ideas.length);
+    if (dom.insightsCount) dom.insightsCount.textContent = String(report.analysis.insights.length);
+
+    // Video title & channel metadata
+    const hasMeta = Boolean(report.videoTitle || report.channelTitle || report.isDemo);
+    dom.reportVideoMeta.hidden = !hasMeta;
+    dom.reportDemoBadge.hidden = !report.isDemo;
+    dom.reportChannelTitle.textContent = report.channelTitle || "";
+    dom.reportChannelTitle.hidden = !report.channelTitle;
+    dom.reportVideoTitle.textContent = report.videoTitle || "";
+    dom.reportVideoTitle.hidden = !report.videoTitle;
+
     // Sub-metadata + video link
-    dom.statSubMeta.replaceChildren();
     const countsSpan = createEl(
       "span",
       null,
       t("statSubTemplate", report.fetchedCount, report.filteredCount)
     );
-    const videoLink = createEl("a", null, t("openVideoLink"));
-    videoLink.href = report.videoUrl;
-    videoLink.target = "_blank";
-    videoLink.rel = "noopener noreferrer";
-    dom.statSubMeta.append(countsSpan, videoLink);
+    dom.statSubMeta.append(countsSpan);
+
+    if (report.videoUrl) {
+      const videoLink = createEl("a", null, t("openVideoLink"));
+      videoLink.href = report.videoUrl;
+      videoLink.target = "_blank";
+      videoLink.rel = "noopener noreferrer";
+      dom.statSubMeta.append(videoLink);
+    }
 
     // 1. Pains
     if (report.analysis.pains.length === 0) {
@@ -952,16 +1681,36 @@
 
         if (item.examples.length > 0) {
           const list = createEl("ul", "examples-list");
-          item.examples.forEach((quote) => {
-            const li = createEl("li");
-            li.append(createEl("blockquote", "example-quote", `«${quote}»`));
+          item.examples.forEach((ex) => {
+            const quoteText = typeof ex === "string" ? ex : ex.quote;
+            const likesVal = typeof ex === "string" ? null : ex.likes;
+            const commentUrl = typeof ex === "string" ? "" : ex.commentUrl;
+            if (!quoteText) return;
+
+            const li = createEl("li", "example-item");
+            li.append(createEl("blockquote", "example-quote", `«${quoteText}»`));
+
+            if (likesVal !== null || commentUrl) {
+              const meta = createEl("div", "example-meta");
+              if (likesVal !== null) {
+                meta.append(createEl("span", "tag tag--likes", t("likesLabel", likesVal)));
+              }
+              if (commentUrl) {
+                const link = createEl("a", "comment-link", t("openCommentLink"));
+                link.href = commentUrl;
+                link.target = "_blank";
+                link.rel = "noopener noreferrer";
+                meta.append(link);
+              }
+              li.append(meta);
+            }
             list.append(li);
           });
           block.append(list);
         }
         return block;
       });
-      dom.painsList.replaceChildren(...nodes);
+      dom.painsList.append(...nodes);
     }
 
     // 2. Questions
@@ -970,11 +1719,26 @@
     } else {
       const nodes = report.analysis.questions.map((item) => {
         const block = createEl("div", "item-block");
-        block.append(createEl("h3", "item-title", item.question));
+        block.append(createEl("h3", "item-title", `«${item.question}»`));
         if (item.context) block.append(createEl("p", "item-desc", item.context));
+
+        if (item.likes !== null || item.commentUrl) {
+          const metaRow = createEl("div", "comment-meta-row");
+          if (item.likes !== null && item.likes !== undefined) {
+            metaRow.append(createEl("span", "tag tag--likes", t("likesLabel", item.likes)));
+          }
+          if (item.commentUrl) {
+            const link = createEl("a", "comment-link", t("openCommentLink"));
+            link.href = item.commentUrl;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            metaRow.append(link);
+          }
+          block.append(metaRow);
+        }
         return block;
       });
-      dom.questionsList.replaceChildren(...nodes);
+      dom.questionsList.append(...nodes);
     }
 
     // 3. Ideas
@@ -988,19 +1752,46 @@
 
         if (item.format) {
           const isShorts = /short/i.test(item.format);
-          const tag = createEl(
-            "span",
-            `tag ${isShorts ? "tag--shorts" : "tag--video"}`,
-            item.format
+          top.append(
+            createEl("span", `tag ${isShorts ? "tag--shorts" : "tag--video"}`, item.format)
           );
-          top.append(tag);
         }
 
         block.append(top);
+
+        if (item.hook) {
+          const hookBox = createEl("p", "idea-hook");
+          hookBox.append(createEl("span", "idea-hook-label", t("hookLabel")));
+          hookBox.append(document.createTextNode(item.hook));
+          block.append(hookBox);
+        }
+
+        if (item.quoteBasis) {
+          const basisBox = createEl("p", "idea-basis");
+          basisBox.append(createEl("span", "idea-basis-label", t("quoteBasisLabel")));
+          basisBox.append(document.createTextNode(`«${item.quoteBasis}»`));
+          block.append(basisBox);
+
+          if (item.likes !== null && item.likes !== undefined || item.commentUrl) {
+            const metaRow = createEl("div", "comment-meta-row");
+            if (item.likes !== null && item.likes !== undefined) {
+              metaRow.append(createEl("span", "tag tag--likes", t("likesLabel", item.likes)));
+            }
+            if (item.commentUrl) {
+              const link = createEl("a", "comment-link", t("openCommentLink"));
+              link.href = item.commentUrl;
+              link.target = "_blank";
+              link.rel = "noopener noreferrer";
+              metaRow.append(link);
+            }
+            block.append(metaRow);
+          }
+        }
+
         if (item.concept) block.append(createEl("p", "item-desc", item.concept));
         return block;
       });
-      dom.ideasList.replaceChildren(...nodes);
+      dom.ideasList.append(...nodes);
     }
 
     // 4. Top-3 Insights
@@ -1014,9 +1805,18 @@
         top.append(createEl("span", "tag tag--likes", t("likesLabel", item.likes)));
         block.append(top);
         if (item.evidence) block.append(createEl("p", "item-desc", item.evidence));
+        if (item.commentUrl) {
+          const metaRow = createEl("div", "comment-meta-row");
+          const link = createEl("a", "comment-link", t("openCommentLink"));
+          link.href = item.commentUrl;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          metaRow.append(link);
+          block.append(metaRow);
+        }
         return block;
       });
-      dom.insightsList.replaceChildren(...nodes);
+      dom.insightsList.append(...nodes);
     }
   }
 
@@ -1026,16 +1826,24 @@
   function buildMarkdownReport(report) {
     const { analysis } = report;
     const dateStr = report.generatedAt.slice(0, 10);
-    const lines = [
-      `# ${t("mdTitle")}`,
-      "",
-      `- **${t("mdVideo")}:** ${report.videoUrl}`,
+    const lines = [`# ${t("mdTitle")}`, ""];
+
+    if (report.videoTitle) {
+      lines.push(`- **${t("mdVideoTitle")}:** ${report.videoTitle}`);
+    }
+    if (report.channelTitle) {
+      lines.push(`- **${t("mdChannel")}:** ${report.channelTitle}`);
+    }
+    if (report.videoUrl) {
+      lines.push(`- **${t("mdVideo")}:** ${report.videoUrl}`);
+    }
+    lines.push(
       `- **${t("mdDate")}:** ${dateStr}`,
       `- **${t("mdCount")}:** ${report.analyzedCount}`,
       "",
       `## 🔥 ${t("catPains")}`,
-      "",
-    ];
+      ""
+    );
 
     if (analysis.pains.length === 0) {
       lines.push(`_${t("emptyCategory")}_`, "");
@@ -1045,8 +1853,19 @@
         if (item.description) lines.push(item.description);
         if (item.examples.length > 0) {
           lines.push("", `**${t("mdExamples")}:**`);
-          item.examples.forEach((quote) => {
-            lines.push(`> ${quote}`);
+          item.examples.forEach((ex) => {
+            const quoteText = typeof ex === "string" ? ex : ex.quote;
+            const likesVal = typeof ex === "string" ? null : ex.likes;
+            const commentUrl = typeof ex === "string" ? "" : ex.commentUrl;
+            const metaParts = [];
+            if (likesVal !== null && likesVal !== undefined) {
+              metaParts.push(formatLikesCount(likesVal, state.lang));
+            }
+            if (commentUrl) {
+              metaParts.push(`[${t("openCommentLink")}](${commentUrl})`);
+            }
+            const suffix = metaParts.length > 0 ? ` _(${metaParts.join(" · ")})_` : "";
+            lines.push(`> ${quoteText}${suffix}`);
           });
         }
         lines.push("");
@@ -1058,7 +1877,15 @@
       lines.push(`_${t("emptyCategory")}_`, "");
     } else {
       analysis.questions.forEach((item, i) => {
-        lines.push(`${i + 1}. **${item.question}**`);
+        const metaParts = [];
+        if (item.likes !== null && item.likes !== undefined) {
+          metaParts.push(formatLikesCount(item.likes, state.lang));
+        }
+        if (item.commentUrl) {
+          metaParts.push(`[${t("openCommentLink")}](${item.commentUrl})`);
+        }
+        const metaSuffix = metaParts.length > 0 ? ` (${metaParts.join(" · ")})` : "";
+        lines.push(`${i + 1}. **«${item.question}»**${metaSuffix}`);
         if (item.context) lines.push(`   ${item.context}`);
       });
       lines.push("");
@@ -1071,7 +1898,19 @@
       analysis.ideas.forEach((item, i) => {
         const formatPart = item.format ? ` \`[${item.format}]\`` : "";
         lines.push(`${i + 1}. **${item.title}**${formatPart}`);
-        if (item.concept) lines.push(`   ${item.concept}`);
+        if (item.hook) lines.push(`   - **${t("mdHook")}:** ${item.hook}`);
+        if (item.quoteBasis) {
+          const metaParts = [];
+          if (item.likes !== null && item.likes !== undefined) {
+            metaParts.push(formatLikesCount(item.likes, state.lang));
+          }
+          if (item.commentUrl) {
+            metaParts.push(`[${t("openCommentLink")}](${item.commentUrl})`);
+          }
+          const suffix = metaParts.length > 0 ? ` (${metaParts.join(" · ")})` : "";
+          lines.push(`   - **${t("mdQuoteBasis")}:** «${item.quoteBasis}»${suffix}`);
+        }
+        if (item.concept) lines.push(`   - ${item.concept}`);
       });
       lines.push("");
     }
@@ -1081,11 +1920,16 @@
       lines.push(`_${t("emptyCategory")}_`, "");
     } else {
       analysis.insights.forEach((item, i) => {
-        lines.push(`${i + 1}. **${item.insight}** (${t("mdLikes")}: ${item.likes})`);
+        const linkPart = item.commentUrl ? ` · [${t("openCommentLink")}](${item.commentUrl})` : "";
+        lines.push(
+          `${i + 1}. **${item.insight}** (${formatLikesCount(item.likes, state.lang)}${linkPart})`
+        );
         if (item.evidence) lines.push(`   ${item.evidence}`);
       });
       lines.push("");
     }
+
+    lines.push("---", `*${t("mdSignature")}*`);
 
     return lines.join("\n").trim() + "\n";
   }
@@ -1122,7 +1966,8 @@
 
   function downloadMarkdownFile(markdown, videoId) {
     const datePart = new Date().toISOString().slice(0, 10);
-    const filename = `yt-comment-miner-${videoId}-${datePart}.md`;
+    const safeId = (videoId || "report").replace(/[^A-Za-z0-9_-]/g, "");
+    const filename = `true-cut-${safeId}-${datePart}.md`;
     const blob = new Blob([markdown], { type: "text/markdown;charset=utf-8" });
     const url = URL.createObjectURL(blob);
 
@@ -1179,13 +2024,16 @@
         throw new Error(t("errInvalidUrl"));
       }
 
-      // Step 2: Fetch YouTube Comments
+      // Step 2: Fetch YouTube Comments + lightweight video metadata in parallel
       const depth = Number(dom.depthSelect.value) === 300 ? 300 : 100;
-      const ytResult = await fetchYouTubeComments(videoId, ytKey, depth, (page, max) => {
-        const pct = 28 + Math.round((page / max) * 30);
-        const stepLabel = max > 1 ? t("step2Page", page, max) : t("step2");
-        setProgressStep(2, pct, stepLabel);
-      });
+      const [ytResult, videoMeta] = await Promise.all([
+        fetchYouTubeComments(videoId, ytKey, depth, (page, max) => {
+          const pct = 28 + Math.round((page / max) * 30);
+          const stepLabel = max > 1 ? t("step2Page", page, max) : t("step2");
+          setProgressStep(2, pct, stepLabel);
+        }),
+        fetchYouTubeVideoMetadata(videoId, ytKey),
+      ]);
 
       // Step 3: Analyze with Gemini
       setProgressStep(3, 74);
@@ -1214,8 +2062,11 @@
       setProgressStep(4, 100);
 
       const report = {
+        isDemo: false,
         videoId,
         videoUrl: `https://www.youtube.com/watch?v=${videoId}`,
+        videoTitle: videoMeta.title,
+        channelTitle: videoMeta.channelTitle,
         analyzedCount: ytResult.comments.length,
         fetchedCount: ytResult.fetchedCount,
         filteredCount: ytResult.filteredCount,
@@ -1225,7 +2076,7 @@
       };
 
       state.lastReport = report;
-      renderResults(report);
+      renderResults(report, { resetSections: true });
 
       dom.resultsSection.scrollIntoView({ behavior: "smooth", block: "start" });
     } catch (err) {
@@ -1317,6 +2168,27 @@
 
     // Analyze Submit
     dom.analyzeForm.addEventListener("submit", handleAnalyzeSubmit);
+
+    // Instant Demo Report (no API keys required)
+    if (dom.demoReportBtn) {
+      dom.demoReportBtn.addEventListener("click", () => {
+        if (state.isLoading) return;
+        clearError();
+        const demoReport = buildDemoReport(state.lang);
+        state.lastReport = demoReport;
+        renderResults(demoReport, { resetSections: true });
+        showToast(t("toastDemoLoaded"));
+        dom.resultsSection.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    }
+
+    // Collapsible Report Section Toggles
+    dom.sectionToggles.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const isExpanded = btn.getAttribute("aria-expanded") === "true";
+        setReportSectionExpanded(btn, !isExpanded);
+      });
+    });
 
     // Export: Copy Markdown
     dom.copyMdBtn.addEventListener("click", async () => {
