@@ -84,6 +84,10 @@
       step2: "Загружаем комментарии с YouTube...",
       step2Page: (page, max) => `Загружаем комментарии с YouTube (страница ${page} из ${max})...`,
       step3: "Анализируем боли и идеи через Gemini...",
+      step3Retry: (model, attempt, max) =>
+        `Модель ${model} перегружена, повторная попытка (${attempt}/${max})...`,
+      step3Fallback: (model) =>
+        `Переключаемся на резервную модель Gemini (${model})...`,
       statAnalyzed: "Проанализировано комментариев:",
       statSubTemplate: (fetched, filtered) =>
         `Загружено с YouTube: ${fetched} · Отфильтровано коротких/дублей: ${filtered}`,
@@ -118,6 +122,8 @@
       errGeminiInvalidKey: "Неверный Google Gemini API Key. Проверьте ключ в Google AI Studio.",
       errGeminiQuota:
         "Превышен лимит запросов к Gemini API (429). Подождите 30–60 секунд и повторите попытку.",
+      errGeminiOverloaded:
+        "Все модели Gemini временно перегружены (503). Подождите немного и повторите попытку.",
       errGeminiForbidden:
         "Доступ к Gemini API отклонён (403). Проверьте права ключа и доступность сервиса в вашем регионе.",
       errGeminiBlocked: "Gemini не вернул ответ (сработал фильтр безопасности или пустой результат).",
@@ -166,6 +172,10 @@
       step2: "Loading comments from YouTube...",
       step2Page: (page, max) => `Loading comments from YouTube (page ${page} of ${max})...`,
       step3: "Analyzing pains & ideas with Gemini...",
+      step3Retry: (model, attempt, max) =>
+        `Model ${model} is busy, retrying (${attempt}/${max})...`,
+      step3Fallback: (model) =>
+        `Switching to fallback Gemini model (${model})...`,
       statAnalyzed: "Comments analyzed:",
       statSubTemplate: (fetched, filtered) =>
         `Fetched from YouTube: ${fetched} · Filtered short/duplicates: ${filtered}`,
@@ -200,6 +210,8 @@
       errGeminiInvalidKey: "Invalid Google Gemini API Key. Please check your key in Google AI Studio.",
       errGeminiQuota:
         "Gemini API rate limit or quota exceeded (429). Wait 30–60 seconds and try again.",
+      errGeminiOverloaded:
+        "All Gemini models are temporarily overloaded (503). Please wait a moment and try again.",
       errGeminiForbidden:
         "Gemini API access denied (403). Check your key permissions and regional availability.",
       errGeminiBlocked: "Gemini returned no usable output (blocked by safety filter or empty response).",
@@ -253,6 +265,7 @@
     progressBarFill: document.getElementById("progressBarFill"),
     progressSteps: document.querySelectorAll(".progress-step"),
     step2Text: document.getElementById("step2Text"),
+    step3Text: document.querySelector('.progress-step[data-step="3"] .step-text'),
     errorBox: document.getElementById("errorBox"),
     errorMessage: document.getElementById("errorMessage"),
     resultsSection: document.getElementById("resultsSection"),
@@ -388,9 +401,12 @@
     dom.progressBox.hidden = !isLoading;
   }
 
-  function setProgressStep(activeStep, progressPercent, customStep2Text = null) {
+  function setProgressStep(activeStep, progressPercent, customStep2Text = null, customStep3Text = null) {
     dom.progressBarFill.style.width = `${progressPercent}%`;
     dom.step2Text.textContent = customStep2Text || t("step2");
+    if (dom.step3Text) {
+      dom.step3Text.textContent = customStep3Text || t("step3");
+    }
 
     dom.progressSteps.forEach((el) => {
       const stepNum = Number(el.getAttribute("data-step"));
@@ -538,10 +554,132 @@
   // =========================================================================
   // Google Gemini API Client
   // =========================================================================
-  async function analyzeCommentsWithGemini(comments, apiKey, lang) {
-    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(
-      apiKey
-    )}`;
+  const GEMINI_FALLBACK_MODELS = [
+    "gemini-3.5-flash-lite",
+    "gemini-3.6-flash",
+    "gemini-3.7-flash",
+    "gemini-3.5-flash",
+    "gemini-2.5-flash-lite",
+    "gemini-flash-lite-latest",
+    "gemini-3.8-flash",
+  ];
+
+  function sleep(ms) {
+    return new Promise((resolve) => window.setTimeout(resolve, ms));
+  }
+
+  function isOverloadGeminiError(status, payload) {
+    const apiStatus = payload?.error?.status || "";
+    const message = payload?.error?.message || "";
+    return (
+      status === 503 ||
+      apiStatus === "UNAVAILABLE" ||
+      /high demand|overloaded/i.test(message)
+    );
+  }
+
+  function isRetryableGeminiError(status, payload) {
+    return status === 429 || isOverloadGeminiError(status, payload);
+  }
+
+  function isUnavailableModelError(status, payload) {
+    const apiStatus = payload?.error?.status || "";
+    const message = payload?.error?.message || "";
+    return (
+      status === 404 ||
+      apiStatus === "NOT_FOUND" ||
+      /not supported for generateContent/i.test(message)
+    );
+  }
+
+  async function fetchWithRetryAndFallback(apiKey, requestBody, onStatusUpdate) {
+    const maxAttemptsPerModel = 2; // 1 initial attempt + 1 retry
+    const retryDelayMs = 1500;
+    let lastOverloadError = null;
+    let lastRealError = null;
+    let lastAnyError = { status: 503, payload: null };
+
+    for (let modelIndex = 0; modelIndex < GEMINI_FALLBACK_MODELS.length; modelIndex += 1) {
+      const model = GEMINI_FALLBACK_MODELS[modelIndex];
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
+        model
+      )}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+      if (modelIndex > 0 && typeof onStatusUpdate === "function") {
+        onStatusUpdate({
+          type: "fallback",
+          model,
+          modelIndex,
+          totalModels: GEMINI_FALLBACK_MODELS.length,
+        });
+      }
+
+      for (let attempt = 1; attempt <= maxAttemptsPerModel; attempt += 1) {
+        let response;
+        try {
+          response = await fetch(endpoint, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify(requestBody),
+          });
+        } catch {
+          throw new Error(t("errNetwork"));
+        }
+
+        let payload = null;
+        try {
+          payload = await response.json();
+        } catch {
+          payload = null;
+        }
+
+        if (response.ok) {
+          return { payload, model };
+        }
+
+        const errRecord = { status: response.status, payload };
+        lastAnyError = errRecord;
+
+        // 404 / model not found or does not support generateContent -> immediately try next model
+        if (isUnavailableModelError(response.status, payload)) {
+          break;
+        }
+
+        lastRealError = errRecord;
+        if (isOverloadGeminiError(response.status, payload)) {
+          lastOverloadError = errRecord;
+        }
+
+        // 503 (high demand) / 429 -> 1 retry after 1500 ms, then immediately switch to next model
+        if (isRetryableGeminiError(response.status, payload)) {
+          if (attempt < maxAttemptsPerModel) {
+            if (typeof onStatusUpdate === "function") {
+              onStatusUpdate({
+                type: "retry",
+                model,
+                attempt: attempt + 1,
+                maxAttempts: maxAttemptsPerModel,
+                delayMs: retryDelayMs,
+              });
+            }
+            await sleep(retryDelayMs);
+            continue;
+          }
+          break;
+        }
+
+        // Non-retryable error (e.g., invalid API key, permission denied) -> fail immediately
+        throw new Error(mapGeminiError(response.status, payload));
+      }
+    }
+
+    const finalError = lastOverloadError || lastRealError || lastAnyError;
+    throw new Error(mapGeminiError(finalError.status, finalError.payload));
+  }
+
+  async function analyzeCommentsWithGemini(comments, apiKey, lang, onStatusUpdate) {
 
     const formattedComments = comments
       .map((c) => {
@@ -652,29 +790,7 @@
       },
     };
 
-    let response;
-    try {
-      response = await fetch(endpoint, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(requestBody),
-      });
-    } catch {
-      throw new Error(t("errNetwork"));
-    }
-
-    let payload = null;
-    try {
-      payload = await response.json();
-    } catch {
-      payload = null;
-    }
-
-    if (!response.ok) {
-      throw new Error(mapGeminiError(response.status, payload));
-    }
+    const { payload } = await fetchWithRetryAndFallback(apiKey, requestBody, onStatusUpdate);
 
     const rawText = payload?.candidates?.[0]?.content?.parts
       ?.map((part) => (typeof part.text === "string" ? part.text : ""))
@@ -693,6 +809,13 @@
     const apiStatus = payload?.error?.status || "";
     const message = payload?.error?.message || `HTTP ${status}`;
 
+    if (
+      status === 503 ||
+      apiStatus === "UNAVAILABLE" ||
+      /high demand|overloaded/i.test(message)
+    ) {
+      return t("errGeminiOverloaded");
+    }
     if (status === 429 || apiStatus === "RESOURCE_EXHAUSTED") {
       return t("errGeminiQuota");
     }
@@ -1066,7 +1189,27 @@
 
       // Step 3: Analyze with Gemini
       setProgressStep(3, 74);
-      const analysis = await analyzeCommentsWithGemini(ytResult.comments, geminiKey, state.lang);
+      const analysis = await analyzeCommentsWithGemini(
+        ytResult.comments,
+        geminiKey,
+        state.lang,
+        (status) => {
+          if (status.type === "retry") {
+            setProgressStep(
+              3,
+              78,
+              null,
+              t("step3Retry", status.model, status.attempt, status.maxAttempts)
+            );
+          } else if (status.type === "fallback") {
+            const pct = Math.min(
+              94,
+              76 + Math.round((status.modelIndex / status.totalModels) * 18)
+            );
+            setProgressStep(3, pct, null, t("step3Fallback", status.model));
+          }
+        }
+      );
 
       setProgressStep(4, 100);
 
